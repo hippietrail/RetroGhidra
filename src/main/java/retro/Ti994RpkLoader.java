@@ -174,7 +174,7 @@ public class Ti994RpkLoader extends AbstractProgramWrapperLoader {
         if (pcbType.equals("standard")) {
             Iterator<String> bfit = binFiles.iterator();
             while (bfit.hasNext()) {
-                monitor.checkCanceled(); // TODO deprecated
+                monitor.checkCancelled();
                 String entryName = bfit.next();
 
                 final int dotIdx = entryName.lastIndexOf('.');
