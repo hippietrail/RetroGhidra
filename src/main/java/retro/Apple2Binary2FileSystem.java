@@ -16,6 +16,8 @@
 package retro;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.Map;
 
@@ -285,6 +287,10 @@ public class Apple2Binary2FileSystem extends AbstractFileSystem<BnyEntry> {
         int day = dateInt & 0x1f;
         int hour = timeInt >> 8;
         int minute = timeInt & 0x3f;
-        return new Date(year - 1900, month - 1, day, hour, minute);
+        return Date.from(
+        	    LocalDateTime.of(year, month, day, hour, minute)
+        	        .atZone(ZoneId.systemDefault())
+        	        .toInstant()
+        	);
     }
 }

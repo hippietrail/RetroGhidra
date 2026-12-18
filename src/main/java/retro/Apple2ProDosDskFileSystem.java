@@ -16,6 +16,8 @@
 package retro;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.Map;
@@ -401,14 +403,28 @@ public class Apple2ProDosDskFileSystem extends AbstractFileSystem<ProDosEntry> {
             int d = metadata.modDate & 0x1f;
             int h = metadata.modTime >> 8;
             int min = metadata.modTime & 0x3f;
-            result.add(FileAttributeType.MODIFIED_DATE_ATTR, new Date(y - 1900, mon, d, h, min));
+            result.add(
+            	    FileAttributeType.MODIFIED_DATE_ATTR,
+            	    Date.from(
+            	        LocalDateTime.of(y, mon + 1, d, h, min)
+            	            .atZone(ZoneId.systemDefault())
+            	            .toInstant()
+            	    )
+            	);
             y = metadata.creationDate >> 9;
             y = y < 40 ? 2000 + y : 1900 + y;
             mon = (metadata.creationDate >> 5) & 0x0f;
             d = metadata.creationDate & 0x1f;
             h = metadata.creationTime >> 8;
             min = metadata.creationTime & 0x3f;
-            result.add(FileAttributeType.CREATE_DATE_ATTR, new Date(y - 1900, mon, d, h, min));
+            result.add(
+            	    FileAttributeType.CREATE_DATE_ATTR,
+            	    Date.from(
+            	        LocalDateTime.of(y, mon + 1, d, h, min)
+            	            .atZone(ZoneId.systemDefault())
+            	            .toInstant()
+            	    )
+            	);
             // file attributes
             result.add("Entry Block/Number", metadata.entryBlock + "/" + metadata.entryNumber);
             result.add("Storage Type", typeToString(STORAGE_TYPES, metadata.storageType));

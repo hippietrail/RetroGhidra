@@ -40,7 +40,7 @@ import ghidra.app.util.opinion.AbstractProgramWrapperLoader;
 import ghidra.app.util.opinion.LoadSpec;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.address.AddressSpace;
-import ghidra.program.model.listing.CodeUnit;
+import ghidra.program.model.listing.CommentType;
 import ghidra.program.model.listing.Program;
 import ghidra.util.Msg;
 import ghidra.util.exception.CancelledException;
@@ -157,7 +157,7 @@ public class Ti994RpkLoader extends AbstractProgramWrapperLoader {
             Ti994LoaderHelper.appendComment(
                 program.getListing(),
                 program.getAddressFactory().getDefaultAddressSpace().getAddress(RPK_LOAD_ADDRESS),
-                CodeUnit.PRE_COMMENT, formattedXml
+                CommentType.PRE, formattedXml
             );
 
             NodeList pcbs = doc.getElementsByTagName("pcb");
@@ -239,7 +239,7 @@ public class Ti994RpkLoader extends AbstractProgramWrapperLoader {
                         Ti994LoaderHelper.appendComment(
                             program.getListing(),
                             loadAddress,
-                            CodeUnit.PRE_COMMENT, binTypeComment
+                            CommentType.PRE, binTypeComment
                         );
                         Ti994LoaderHelper.loadAndComment(
                             program,
