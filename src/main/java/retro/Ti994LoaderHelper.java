@@ -25,7 +25,7 @@ import ghidra.program.model.data.UnsignedShortDataType;
 import ghidra.program.model.lang.LanguageCompilerSpecPair;
 import ghidra.program.model.lang.LanguageID;
 import ghidra.program.model.lang.LanguageService;
-import ghidra.program.model.listing.CodeUnit;
+import ghidra.program.model.listing.CommentType;
 import ghidra.program.model.listing.Data;
 import ghidra.program.model.listing.Listing;
 import ghidra.program.model.listing.Program;
@@ -266,7 +266,7 @@ public class Ti994LoaderHelper {
                 if (numL3 > 0) comment += " (" + numL3 + ")";
                 break;
             }
-            listing.setComment(ha, CodeUnit.EOL_COMMENT, comment);
+            listing.setComment(ha, CommentType.EOL, comment);
             ha = ha.add(size);
         }
 
@@ -283,7 +283,7 @@ public class Ti994LoaderHelper {
                     comment += " ???";
                 }
             }
-            appendComment(listing, headerAddress, CodeUnit.PRE_COMMENT, comment);
+            appendComment(listing, headerAddress, CommentType.PRE, comment);
         }
     }
 
@@ -320,7 +320,7 @@ public class Ti994LoaderHelper {
         return new AbstractMap.SimpleEntry<>(typeString, extraComment);
     }
 
-    static void appendComment(Listing listing, Address addr, int type, String newComment) {
+    static void appendComment(Listing listing, Address addr, CommentType type, String newComment) {
         String maybeOldComment = listing.getComment(type, addr);
         String oldComment = maybeOldComment == null ? "" : maybeOldComment + "\n";
         listing.setComment(addr, type, oldComment + newComment);
@@ -363,15 +363,15 @@ public class Ti994LoaderHelper {
     static void loadAndCommentStandardHeader(Program program, Address addr, BinaryReader reader, long readerIndex, MessageLog log)
             throws CodeUnitInsertionException, IOException {
         Listing listing = program.getListing();
-        appendComment(listing, addr, CodeUnit.PRE_COMMENT, "AA: Standard header");
+        appendComment(listing, addr, CommentType.PRE, "AA: Standard header");
         listing.createData(addr, ByteDataType.dataType);
-        listing.setComment(addr, CodeUnit.EOL_COMMENT, "Indicates a standard header");
+        listing.setComment(addr, CommentType.EOL, "Indicates a standard header");
         listing.createData(addr.add(1), ByteDataType.dataType);
-        listing.setComment(addr.add(1), CodeUnit.EOL_COMMENT, "Version number");
+        listing.setComment(addr.add(1), CommentType.EOL, "Version number");
         listing.createData(addr.add(2), ByteDataType.dataType);
-        listing.setComment(addr.add(2), CodeUnit.EOL_COMMENT, "Number of programs (optional)");
+        listing.setComment(addr.add(2), CommentType.EOL, "Number of programs (optional)");
         listing.createData(addr.add(3), ByteDataType.dataType);
-        listing.setComment(addr.add(3), CodeUnit.EOL_COMMENT, "Not used");
+        listing.setComment(addr.add(3), CommentType.EOL, "Not used");
 
         // TODO this documentation is inconsistent: https://www.unige.ch/medecine/nouspikel/ti99/headers.htm
         // summary says
@@ -399,13 +399,13 @@ public class Ti994LoaderHelper {
         //     X00E word            address of first. BASIC subprogram libraries
 
         listing.createData(addr.add(4), UnsignedShortDataType.dataType);
-        listing.setComment(addr.add(4), CodeUnit.EOL_COMMENT, "Pointer to power-up list (can't use in cartridge ROM)");
+        listing.setComment(addr.add(4), CommentType.EOL, "Pointer to power-up list (can't use in cartridge ROM)");
         listing.createData(addr.add(6), UnsignedShortDataType.dataType);
-        listing.setComment(addr.add(6), CodeUnit.EOL_COMMENT, "Pointer to program list");
+        listing.setComment(addr.add(6), CommentType.EOL, "Pointer to program list");
         listing.createData(addr.add(8), UnsignedShortDataType.dataType);
-        listing.setComment(addr.add(8), CodeUnit.EOL_COMMENT, "Pointer to DSR list (or subprogram list?)");
+        listing.setComment(addr.add(8), CommentType.EOL, "Pointer to DSR list (or subprogram list?)");
         listing.createData(addr.add(10), UnsignedShortDataType.dataType);
-        listing.setComment(addr.add(10), CodeUnit.EOL_COMMENT, "Pointer to subprogram list (or DSR list?)");
+        listing.setComment(addr.add(10), CommentType.EOL, "Pointer to subprogram list (or DSR list?)");
 
         // TODO there can be another field in the standard header, Pointer to ISR list
         // TODO in cartridges this field does not exist and the program list can point to the area it would occupy
@@ -432,12 +432,12 @@ public class Ti994LoaderHelper {
             }
 
             listing.createData(firstProg, UnsignedShortDataType.dataType);
-            listing.setComment(firstProg, CodeUnit.PRE_COMMENT, " ");
-            listing.setComment(firstProg, CodeUnit.EOL_COMMENT, "Next program");
+            listing.setComment(firstProg, CommentType.PRE, " ");
+            listing.setComment(firstProg, CommentType.EOL, "Next program");
             listing.createData(firstProg.add(2), UnsignedShortDataType.dataType);
-            listing.setComment(firstProg.add(2), CodeUnit.EOL_COMMENT, "Program address");
+            listing.setComment(firstProg.add(2), CommentType.EOL, "Program address");
             listing.createData(firstProg.add(4), PascalString255DataType.dataType);
-            listing.setComment(firstProg.add(4), CodeUnit.EOL_COMMENT, "Program name");
+            listing.setComment(firstProg.add(4), CommentType.EOL, "Program name");
 
             try {
                 long programAddressOffset = firstProg.subtract(addr) + 2;
@@ -468,26 +468,26 @@ public class Ti994LoaderHelper {
     static void handleTiBasic(Program program, Address addr, BinaryReader reader, int readerIndex, MessageLog log) throws CodeUnitInsertionException {
         Listing listing = program.getListing();
 
-        appendComment(listing, addr, CodeUnit.PRE_COMMENT, "XOR: BASIC (Texas Instruments)");
+        appendComment(listing, addr, CommentType.PRE, "XOR: BASIC (Texas Instruments)");
         listing.createData(addr, UnsignedShortDataType.dataType);
-        listing.setComment(addr, CodeUnit.EOL_COMMENT, "check flag");
+        listing.setComment(addr, CommentType.EOL, "check flag");
         listing.createData(addr.add(2), UnsignedShortDataType.dataType);
         listing.createData(addr.add(4), UnsignedShortDataType.dataType);
-        listing.setComment(addr.add(4), CodeUnit.EOL_COMMENT, "BASIC (Texas Instruments)");
-        listing.setComment(addr.add(4), CodeUnit.POST_COMMENT, " ");
+        listing.setComment(addr.add(4), CommentType.EOL, "BASIC (Texas Instruments)");
+        listing.setComment(addr.add(4), CommentType.POST, " ");
     }
 
     static void handleEaModule(Program program, Address addr, BinaryReader reader, int readerIndex, MessageLog log) throws CodeUnitInsertionException, AddressOutOfBoundsException {
         Listing listing = program.getListing();
         // can also be 0x0000 but that is the first word for a few formats
-        appendComment(listing, addr, CodeUnit.PRE_COMMENT, "ffff: MEMORY IMAGE E/A MODULE (Texas Instruments)");
+        appendComment(listing, addr, CommentType.PRE, "ffff: MEMORY IMAGE E/A MODULE (Texas Instruments)");
         listing.createData(addr, UnsignedShortDataType.dataType);
-        listing.setComment(addr, CodeUnit.EOL_COMMENT, "more files will follow");
+        listing.setComment(addr, CommentType.EOL, "more files will follow");
         listing.createData(addr.add(2), UnsignedShortDataType.dataType);
-        listing.setComment(addr.add(2), CodeUnit.EOL_COMMENT, "total length of file (header + data)");
+        listing.setComment(addr.add(2), CommentType.EOL, "total length of file (header + data)");
         listing.createData(addr.add(4), UnsignedShortDataType.dataType);
-        listing.setComment(addr.add(4), CodeUnit.EOL_COMMENT, "load address (for the first file also the start address)");
-        listing.setComment(addr.add(4), CodeUnit.POST_COMMENT, " ");
+        listing.setComment(addr.add(4), CommentType.EOL, "load address (for the first file also the start address)");
+        listing.setComment(addr.add(4), CommentType.POST, " ");
     }
 
 }

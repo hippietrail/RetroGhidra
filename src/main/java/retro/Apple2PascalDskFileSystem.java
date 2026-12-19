@@ -16,6 +16,8 @@
 package retro;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.Map;
 
@@ -245,7 +247,11 @@ public class Apple2PascalDskFileSystem extends AbstractFileSystem<PascalEntry> {
             year = year < 40 ? 2000 + year : 1900 + year;
             final int day = (metadata.modDate >> 4) & 0x1f;
             final int month = metadata.modDate & 0x0f;
-            Date date = new Date(year - 1900, month - 1, day);
+            Date date = Date.from(
+            	    LocalDate.of(year, month, day)
+            	        .atStartOfDay(ZoneId.systemDefault())
+            	        .toInstant()
+            	);
             result.add(FileAttributeType.MODIFIED_DATE_ATTR, date);
             // file attributes
             result.add("File Type", filetypeToString(metadata.fileType));

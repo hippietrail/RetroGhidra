@@ -27,7 +27,7 @@ import ghidra.app.util.opinion.AbstractProgramWrapperLoader;
 import ghidra.app.util.opinion.LoadSpec;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.lang.LanguageCompilerSpecPair;
-import ghidra.program.model.listing.CodeUnit;
+import ghidra.program.model.listing.CommentType;
 import ghidra.program.model.listing.Program;
 import ghidra.program.model.symbol.SourceType;
 import ghidra.program.model.symbol.SymbolTable;
@@ -145,7 +145,7 @@ public class Ti83fLoader extends AbstractProgramWrapperLoader {
         Address startAddress = program.getAddressFactory().getDefaultAddressSpace().getAddress(TI83F_START_ADDRESS);
         SymbolTable st = program.getSymbolTable();
 
-        program.getListing().setComment(startAddress, CodeUnit.PRE_COMMENT, "Name: " + variableName + "\n" + "Comment: " + comment);
+        program.getListing().setComment(startAddress, CommentType.PRE, "Name: " + variableName + "\n" + "Comment: " + comment);
 
         try {
             program.getMemory().createInitializedBlock(
