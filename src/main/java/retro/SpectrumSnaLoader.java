@@ -89,9 +89,13 @@ public class SpectrumSnaLoader extends AbstractProgramWrapperLoader {
         final Long fileLength = reader.length();
         if (!Arrays.stream(ZX_SNA_LENGTHS).anyMatch(length -> length.equals(fileLength))) return loadSpecs;
 
-        // only 1 bit of this field is defined, anything else probably a false positive
+        // only 1 bit of this field is defined, bit 2 is IFF2
+        // though snapshots can have either 0xFF or 0x01 for enabled
         final int iff2 = reader.readUnsignedByte(ZX_SNA_OFF_IFF2);
-        if ((iff2 & ~0b0000_0100) != 0) return loadSpecs;
+        switch (iff2) {
+            case 0b0000_0000, 0b0000_0100, 0b1111_1111 -> {}
+            default -> Msg.warn(this, "Unexpected bits in IFF2: 0x" + Integer.toHexString(iff2));
+        }
 
         // stack pointer can't be in ROM, probably a false positive
         final int sp = reader.readUnsignedShort(ZX_SNA_OFF_SP);
